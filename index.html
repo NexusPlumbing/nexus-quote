@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Plumbing – Quote Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── WORDPRESS FULL ISOLATION ── */
+#nq { all: initial; display: block; font-family: 'DM Sans', sans-serif; background: #f0f4f9; color: #1a2535; }
+#nq *, #nq *::before, #nq *::after { all: unset; box-sizing: border-box !important; }
+
+/* restore block elements */
+#nq div, #nq section, #nq header, #nq footer, #nq main, #nq p, #nq ul, #nq li, #nq form, #nq h1, #nq h2, #nq h3, #nq table, #nq thead, #nq tbody, #nq tr, #nq th, #nq td { display: block; }
+#nq span, #nq label, #nq a { display: inline; }
+#nq input, #nq select, #nq button, #nq textarea { display: inline-block; }
+
+/* ── VARIABLES ── */
+#nq {
+  --navy:#0f2340; --blue:#1e5fa8; --accent:#00c4a0;
+  --bg:#f0f4f9; --white:#ffffff; --text:#1a2535; --muted:#6b7f96; --border:#c8d8ea;
+}
+
+/* ── HEADER ── */
+#nq .nq-header {
+  background: #0f2340 !important;
+  padding: 0 40px !important;
+  height: 64px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 9999 !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+#nq .nq-logo {
+  font-family: 'Syne', sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  color: #fff !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+#nq .nq-logo-dot {
+  display: inline-block !important;
+  width: 8px !important; height: 8px !important;
+  background: #00c4a0 !important;
+  border-radius: 50% !important;
+}
+#nq .nq-header-tag {
+  font-size: 12px !important; color: #4a9fd4 !important;
+  letter-spacing: .1em !important; text-transform: uppercase !important; font-weight: 500 !important;
+}
+
+/* ── CONTAINER ── */
+#nq .nq-wrap { max-width: 820px !important; margin: 0 auto !important; padding: 40px 20px 80px !important; }
+#nq .nq-page-title { font-family: 'Syne', sans-serif !important; font-size: 30px !important; font-weight: 800 !important; color: #0f2340 !important; margin-bottom: 4px !important; display: block !important; }
+#nq .nq-page-sub { color: #6b7f96 !important; font-size: 14px !important; margin-bottom: 32px !important; display: block !important; }
+
+/* ── CARDS ── */
+#nq .nq-card {
+  background: #ffffff !important; border-radius: 16px !important;
+  padding: 26px 28px !important; margin-bottom: 18px !important;
+  border: 1px solid rgba(200,216,234,.6) !important;
+  box-shadow: 0 2px 16px rgba(15,35,64,.07) !important;
+  display: block !important;
+}
+#nq .nq-card-title {
+  font-family: 'Syne', sans-serif !important; font-size: 11px !important; font-weight: 700 !important;
+  letter-spacing: .12em !important; text-transform: uppercase !important; color: #1e5fa8 !important;
+  margin-bottom: 18px !important; display: flex !important; align-items: center !important; gap: 8px !important;
+}
+#nq .nq-card-title::before {
+  content: '' !important; display: block !important; width: 3px !important; height: 13px !important;
+  background: #00c4a0 !important; border-radius: 2px !important; flex-shrink: 0 !important;
+}
+
+/* ── FORM ELEMENTS ── */
+#nq .nq-label {
+  display: block !important; font-size: 11px !important; font-weight: 600 !important;
+  color: #6b7f96 !important; letter-spacing: .06em !important; text-transform: uppercase !important; margin-bottom: 5px !important;
+}
+#nq input[type=text], #nq input[type=number], #nq select {
+  display: block !important; width: 100% !important; padding: 10px 13px !important;
+  border: 1.5px solid #c8d8ea !important; border-radius: 10px !important;
+  font-family: 'DM Sans', sans-serif !important; font-size: 14px !important;
+  color: #1a2535 !important; background: #fafcff !important; outline: none !important;
+  transition: border-color .2s, box-shadow .2s !important; cursor: text !important;
+}
+#nq input[type=text]:focus, #nq input[type=number]:focus, #nq select:focus {
+  border-color: #4a9fd4 !important; box-shadow: 0 0 0 3px rgba(74,159,212,.15) !important; background: #fff !important;
+}
+#nq select {
+  cursor: pointer !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7f96' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 12px center !important; padding-right: 34px !important;
+  appearance: none !important; -webkit-appearance: none !important;
+}
+
+/* ── LAYOUT HELPERS ── */
+#nq .nq-row2 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 14px !important; margin-bottom: 14px !important; }
+#nq .nq-fg { margin-bottom: 14px !important; display: block !important; }
+
+/* ── ROOM CARD ── */
+#nq .room-card {
+  background: #f7faff !important; border: 1.5px solid #c8d8ea !important;
+  border-radius: 13px !important; padding: 20px 22px !important; margin-bottom: 14px !important; display: block !important;
+}
+#nq .room-header { display: flex !important; align-items: center !important; justify-content: space-between !important; margin-bottom: 16px !important; }
+#nq .room-label { font-family: 'Syne', sans-serif !important; font-weight: 700 !important; font-size: 14px !important; color: #0f2340 !important; }
+#nq .btn-remove {
+  background: none !important; border: 1.5px solid #e0e8f0 !important; color: #cc4444 !important;
+  border-radius: 8px !important; padding: 4px 11px !important; font-size: 12px !important;
+  font-weight: 600 !important; cursor: pointer !important; font-family: 'DM Sans', sans-serif !important;
+}
+#nq .btn-remove:hover { background: #fff0f0 !important; border-color: #cc4444 !important; }
+
+/* ── FIXTURES ── */
+#nq .fix-grid { display: grid !important; grid-template-columns: repeat(4,1fr) !important; gap: 7px !important; margin-bottom: 14px !important; }
+#nq .fix-item {
+  display: flex !important; align-items: center !important; gap: 7px !important;
+  padding: 8px 11px !important; background: #fff !important; border: 1.5px solid #c8d8ea !important;
+  border-radius: 8px !important; cursor: pointer !important;
+  transition: border-color .15s, background .15s !important; user-select: none !important;
+}
+#nq .fix-item.checked { background: #e8f4fd !important; border-color: #4a9fd4 !important; }
+#nq .fix-item input[type=checkbox] {
+  width: 14px !important; height: 14px !important; accent-color: #1e5fa8 !important;
+  flex-shrink: 0 !important; cursor: pointer !important; display: inline-block !important;
+}
+#nq .fix-lbl { font-size: 13px !important; font-weight: 500 !important; color: #1a2535 !important; flex: 1 !important; }
+#nq .fix-zero { font-size: 12px; color: #b0bec8; font-weight: 600; }
+#nq .fix-qty {
+  width: 40px !important; padding: 3px 5px !important; font-size: 12px !important;
+  border-radius: 6px !important; text-align: center !important; margin: 0 !important;
+}
+
+
+/* ── PRICE ROW ── */
+#nq .price-row { display: flex !important; align-items: center !important; gap: 10px !important; border-top: 1px solid #c8d8ea !important; padding-top: 13px !important; }
+#nq .price-prefix { font-size: 15px !important; font-weight: 600 !important; color: #6b7f96 !important; }
+#nq .price-row input { flex: 1 !important; }
+
+/* ── ADD ROOM BTN ── */
+#nq .btn-add-room {
+  width: 100% !important; padding: 12px !important; background: transparent !important;
+  border: 2px dashed #c8d8ea !important; border-radius: 11px !important; color: #1e5fa8 !important;
+  font-family: 'DM Sans', sans-serif !important; font-size: 14px !important; font-weight: 600 !important;
+  cursor: pointer !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 7px !important;
+}
+#nq .btn-add-room:hover { border-color: #4a9fd4 !important; background: #f0f7ff !important; }
+
+/* ── TOTALS ── */
+#nq .totals-box { background: #0f2340 !important; border-radius: 13px !important; padding: 20px 24px !important; display: block !important; }
+#nq .t-row { display: flex !important; justify-content: space-between !important; font-size: 14px !important; color: rgba(255,255,255,.65) !important; padding: 5px 0 !important; }
+#nq .t-total { display: flex !important; justify-content: space-between !important; border-top: 1px solid rgba(255,255,255,.2) !important; margin-top: 8px !important; padding-top: 13px !important; font-family: 'Syne', sans-serif !important; font-size: 20px !important; font-weight: 800 !important; color: #fff !important; }
+#nq .t-total .t-amt { color: #00c4a0 !important; }
+
+/* ── BUTTONS ── */
+#nq .btn-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px !important; margin-top: 22px !important; }
+#nq .btn-generate {
+  width: 100% !important; padding: 17px !important; color: #fff !important; border: none !important;
+  border-radius: 13px !important; font-family: 'Syne', sans-serif !important; font-size: 15px !important;
+  font-weight: 700 !important; cursor: pointer !important; display: flex !important;
+  align-items: center !important; justify-content: center !important; gap: 10px !important;
+  box-shadow: 0 6px 24px rgba(30,95,168,.35) !important; transition: all .2s !important; background: linear-gradient(135deg,#1e5fa8,#0f2340) !important;
+}
+#nq .btn-pdf { background: linear-gradient(135deg,#00a085,#007a5e) !important; box-shadow: 0 6px 24px rgba(0,160,133,.3) !important; }
+#nq .btn-generate:hover { transform: translateY(-2px) !important; }
+#nq .btn-generate:disabled { opacity: .6 !important; cursor: not-allowed !important; transform: none !important; }
+
+/* ── STATUS ── */
+#nq .status { text-align: center !important; padding: 13px !important; border-radius: 10px !important; font-size: 14px !important; font-weight: 500 !important; margin-top: 12px !important; display: none !important; }
+#nq .status.success { background: #e6faf6 !important; color: #007a5e !important; border: 1px solid #a0ddd0 !important; display: block !important; }
+#nq .status.error { background: #fff0f0 !important; color: #cc3333 !important; border: 1px solid #f5c0c0 !important; display: block !important; }
+
+@media(max-width:580px){
+  #nq .nq-header { padding: 0 16px !important; }
+  #nq .nq-row2 { grid-template-columns: 1fr !important; }
+  #nq .fix-grid { grid-template-columns: 1fr 1fr !important; }
+  #nq .nq-card { padding: 18px !important; }
+  #nq .btn-grid { grid-template-columns: 1fr !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="nq">
+  <div class="nq-header">
+    <div class="nq-logo"><span class="nq-logo-dot"></span>NEXUS PLUMBING</div>
+    <span class="nq-header-tag">Quote Generator</span>
+  </div>
+
+  <div class="nq-wrap">
+    <span class="nq-page-title">New Quote</span>
+    <span class="nq-page-sub">Fill in the project details and download the quote instantly.</span>
+
+    <div class="nq-card">
+      <div class="nq-card-title">Project Details</div>
+      <div class="nq-fg">
+        <span class="nq-label">Project Address</span>
+        <input type="text" id="addr" placeholder="e.g. 165 Colwill Road, Massey">
+      </div>
+    </div>
+
+    <div class="nq-card">
+      <div class="nq-card-title">Plumbing Work</div>
+      <div id="rooms"></div>
+      <button class="btn-add-room" onclick="addRoom()">+ Add Room</button>
+    </div>
+
+    <div class="nq-card">
+      <div class="nq-card-title">Quote Summary</div>
+      <div class="totals-box">
+        <div class="t-row"><span>Subtotal (excl. GST)</span><span id="d-sub">$0.00</span></div>
+        <div class="t-row"><span>GST (15%)</span><span id="d-gst">$0.00</span></div>
+        <div class="t-total"><span>Total (incl. GST)</span><span class="t-amt" id="d-tot">$0.00</span></div>
+      </div>
+    </div>
+
+    <div class="btn-grid">
+      <button class="btn-generate" onclick="generateRTF()">Download .rtf</button>
+      <button class="btn-generate btn-pdf" onclick="previewPDF()">Download .pdf</button>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+</div>
+
+<script>
+const FIXTURES=[
+  {id:'shower',label:'Shower'},
+  {id:'bathtub',label:'Bathtub'},
+  {id:'vanity',label:'Vanity'},
+  {id:'wc',label:'WC / Toilet'},
+  {id:'dshower',label:'Double Shower'},
+  {id:'dvanity',label:'Double Vanity'},
+  {id:'fwg',label:'FWG'},
+  {id:'hosetap',label:'Hosetap'},
+  {id:'vent',label:'Vent'},
+  {id:'laundrysink',label:'Laundry Sink/Tub'},
+  {id:'kitchensink',label:'Kitchen Sink'},
+];
+
+const FIX_DESC={
+  'Shower':'Includes cap off and the installation of a shower handset, mixer set, water outlet, hose, acrylic tray waste, preline work, and setup. Excludes assembling and installing the shower box or glass. Installation of Smart (controller panel) shower, or jet shower, ceiling rainfall will be additional charge. If a shower channel drain is used, setting up the drain point for the channel is included in our scope; however, the assembly and installation of the channel are not included.',
+  'Double Shower':'Includes cap off and the installation of a shower handset, mixer set, water outlet, hose, acrylic tray waste, preline work, and setup. Excludes assembling and installing the shower box or glass. Installation of Smart (controller panel) shower, or jet shower, ceiling rainfall will be additional charge. If a shower channel drain is used, setting up the drain point for the channel is included in our scope; however, the assembly and installation of the channel are not included.',
+  'Vanity':'Includes capping off existing vanity and setup of water/waste for wash hand basin including basin mixer and pop-up waste. Includes assembling and fastening a vanity up to 1200mm wide. Custom-made vanity must be installed by cabinet maker. Wall-hung vanity over 1200mm requires builder installation.',
+  'Double Vanity':'Includes capping off existing vanity and setup of water/waste for wash hand basin including basin mixer and pop-up waste. Includes assembling and fastening a vanity up to 1200mm wide. Custom-made vanity must be installed by cabinet maker. Wall-hung vanity over 1200mm requires builder installation.',
+  'WC / Toilet':'Includes capping off existing toilet and setup of water/waste for toilet/WC including supply of isolation tap for the water inlet. Excludes Toilet bidet/smart toilet seat installation.',
+  'Bathtub':'Includes capping off existing bathtub and installation of water/waste connections, bath mixer, spout, and trap. Excludes construction of the bathtub frame and installation of liners or glass doors. Please note that depending on the bathtub type and mixer selected, structural reinforcement may be required — please consult with your builder prior to installation.',
+  'FWG':'Includes floor waste gully trap, leak control flange, connecting waste from other sanitary fixture as accordingly to plan. Excludes FWG Grate or waterproofing of FWG.',
+  'Hosetap':'Includes brass hosetap with vacuum breakers. Excludes water hose or water sprinklers.',
+  'Kitchen Sink':'Includes installation of water/waste, dishwasher, waste disposal, kitchen mixer, unitaps and traps. Excludes fridge waterline set up.',
+  'Laundry Sink/Tub':'Includes installation of water/waste connections, isolation valves, and traps as required for the laundry sink/tub. Includes washing machine connection adjacent to the laundry tub/sink if required. Laundry cabinet and benchtop installation to be carried out by a cabinetmaker or appropriate trade. Excludes condensing/heat pump dryer connection and stacking of the washing machine or condensing dryer — these will be charged additionally. Stacking kit to be supplied by client.',
+  'Vent':'Includes PVC-U pipes and fittings, connections for the vent pipe, PVC-U vent cowls, and EPDM flashing (Dektite or similar) and penetration. Excludes core drilling if required.',
+};
+
+let rc=0;
+
+function addRoom(){
+  rc++;
+  const id='room'+rc;
+  const div=document.createElement('div');
+  div.className='room-card'; div.id=id;
+  div.innerHTML=`
+    <div class="room-header">
+      <span class="room-label">Room ${rc}</span>
+      <button class="btn-remove" onclick="document.getElementById('${id}').remove();recalc()">Remove</button>
+    </div>
+    <div class="nq-row2">
+      <div class="nq-fg">
+        <span class="nq-label">Room Name</span>
+        <input type="text" class="rname" placeholder="e.g. Main Bathroom">
+      </div>
+      <div class="nq-fg">
+        <span class="nq-label">Layout</span>
+        <select class="rlayout">
+          <option value="Position same as existing layout">Same as existing layout</option>
+          <option value="Position change from existing layout">Position change from existing</option>
+          <option value="">No note</option>
+        </select>
+      </div>
+    </div>
+    <span class="nq-label" style="display:block;margin-bottom:9px">Fixtures</span>
+    <div class="fix-grid">
+      ${FIXTURES.map(f=>`
+        <div class="fix-item" id="${id}_${f.id}_w" onclick="tog('${id}_${f.id}')">
+          <input type="checkbox" id="${id}_${f.id}" onclick="event.stopPropagation()" onchange="recalc()">
+          <span class="fix-lbl">${f.label}</span>
+          <span class="fix-zero" id="${id}_${f.id}_z">0</span>
+          <input type="number" class="fix-qty" id="${id}_${f.id}_q" value="1" min="1" max="9" style="display:none" onclick="event.stopPropagation()" oninput="recalc()">
+        </div>`).join('')}
+    </div>
+    <div class="price-row">
+      <span class="nq-label" style="white-space:nowrap">Room Price (excl. GST)</span>
+      <span class="price-prefix">$</span>
+      <input type="number" class="rprice" placeholder="0.00" min="0" step="50" oninput="recalc()">
+    </div>`;
+  document.getElementById('rooms').appendChild(div);
+  recalc();
+}
+
+function tog(base){
+  const cb=document.getElementById(base); if(!cb)return;
+  cb.checked=!cb.checked;
+  document.getElementById(base+'_w').classList.toggle('checked',cb.checked);
+  const q=document.getElementById(base+'_q');
+  const z=document.getElementById(base+'_z');
+  if(cb.checked){
+    if(q){ q.style.display='inline-block'; q.value=1; }
+    if(z) z.style.display='none';
+  } else {
+    if(q){ q.style.display='none'; q.value=0; }
+    if(z) z.style.display='inline';
+  }
+  recalc();
+}
+
+function recalc(){
+  let s=0; document.querySelectorAll('#nq .rprice').forEach(i=>s+=parseFloat(i.value)||0);
+  const g=s*.15;
+  document.getElementById('d-sub').textContent='$'+s.toFixed(2);
+  document.getElementById('d-gst').textContent='$'+g.toFixed(2);
+  document.getElementById('d-tot').textContent='$'+(s+g).toFixed(2);
+}
+
+function getRooms(){
+  return[...document.querySelectorAll('#nq .room-card')].map(card=>{
+    const name=card.querySelector('.rname')?.value.trim()||'Unnamed Room';
+    const layout=card.querySelector('.rlayout')?.value||'';
+    const price=parseFloat(card.querySelector('.rprice')?.value)||0;
+    const fixtures=[];
+    FIXTURES.forEach(f=>{
+      const cb=card.querySelector('#'+card.id+'_'+f.id);
+      if(cb&&cb.checked){
+        const qty=parseInt(card.querySelector('#'+card.id+'_'+f.id+'_q')?.value)||1;
+        fixtures.push({label:f.label,qty});
+      }
+    });
+    return{name,layout,price,fixtures};
+  });
+}
+
+/* ── RTF GENERATOR ── */
+function e(s){
+  return String(s).replace(/\\/g,'\\\\').replace(/\{/g,'\\{').replace(/\}/g,'\\}')
+    .replace(/[^\x00-\x7E]/g,c=>{const n=c.charCodeAt(0);return n<256?"\\'"+n.toString(16).padStart(2,'0'):'?';});
+}
+function row(cols){
+  let xpos=0;
+  const defs=cols.map(c=>{xpos+=c.w;const bg=c.bg?`\\clcbpat${c.bg}`:'';return`\\clbrdrt\\brdrw8\\brdrs\\clbrdrl\\brdrw8\\brdrs\\clbrdrb\\brdrw8\\brdrs\\clbrdrr\\brdrw8\\brdrs${bg}\\cellx${xpos}`;}).join('');
+  const cells=cols.map(c=>`{\\pard\\intbl ${c.r?'\\qr ':c.c?'\\qc ':'\\ql '}${c.bold?'\\b ':''}${c.cf?`\\cf${c.cf} `:''}\\fs20 ${e(c.t||'')}\\cell}`).join('');
+  return`{\\trowd\\trkeep\\trgaph60${defs}${cells}\\row}`;
+}
+
+function generateRTF(){
+  const addr=document.getElementById('addr').value.trim();
+  if(!addr){showStatus('Please enter a project address.','error');return;}
+  const rooms=getRooms();
+  if(!rooms.length){showStatus('Please add at least one room.','error');return;}
+
+  const usedDesc=new Set();
+  rooms.forEach(r=>r.fixtures.forEach(f=>{
+    const k=f.label==='Double Shower'?'Shower':f.label==='Double Vanity'?'Vanity':f.label;
+    usedDesc.add(k);
+  }));
+  const sub=rooms.reduce((s,r)=>s+r.price,0);
+  const gst=sub*.15, tot=sub+gst;
+  const CW=9800;
+  const L=[];
+  L.push('{\\rtf1\\ansi\\ansicpg1252\\deff0');
+  L.push('{\\fonttbl{\\f0\\froman\\fcharset0 Arial;}}');
+  L.push('{\\colortbl;\\red255\\green255\\blue255;\\red31\\green78\\blue121;\\red214\\green228\\blue240;\\red85\\green85\\blue85;\\red245\\green248\\blue252;}');
+  L.push('\\paperw11906\\paperh16838\\margl1000\\margr1000\\margt1000\\margb1000\\widowctrl');
+  const banner=t=>row([{t,w:CW,bold:true,cf:1,bg:2}]);
+  const p=(t,opts={})=>`{\\pard\\sb${opts.sb||60}\\sa${opts.sa||60}\\f0${opts.bold?'\\b':''}${opts.it?'\\i':''}\\fs${opts.fs||20}${opts.cf?`\\cf${opts.cf}`:''}\\fi0\\li0 ${e(t)}\\par}`;
+  const bul=t=>`{\\pard\\sb40\\sa40\\f0\\fs20\\li400\\fi-220 \\bullet  ${e(t)}\\par}`;
+  L.push(`{\\pard\\qc\\sb0\\sa80\\f0\\b\\fs34\\cf2 ${e('Job Description')}\\par}`);
+  L.push(`{\\pard\\qc\\sb0\\sa180\\f0\\fs22\\cf4 ${e('Bathroom Renovation | Plumbing Work')}\\par}`);
+  const aw=Math.round(CW*.26);
+  L.push(row([{t:'Project Address',w:aw,bold:true,bg:3},{t:addr,w:CW-aw}]));
+  L.push(`{\\pard\\sb100\\sa0\\par}`);
+  L.push(p('Thank you for your recent inquiry, and we appreciate the opportunity for Nexus Plumbing to provide you with a quote for your project. Please note that this quote supersedes and revokes all previous offers and quotes.',{sb:80,sa:160}));
+  L.push(banner('| PLUMBING WORK |'));
+  L.push(`{\\pard\\sb80\\sa0\\par}`);
+  rooms.forEach(r=>{
+    const h=r.layout?`${r.name} - ${r.layout}`:r.name;
+    L.push(p(h,{bold:true,fs:22,sb:80,sa:40}));
+    r.fixtures.forEach(f=>L.push(`{\\pard\\sb30\\sa30\\f0\\fs20\\li400\\fi-220 ${e(f.qty+' x '+f.label)}\\par}`));
+    L.push(`{\\pard\\sb40\\sa0\\par}`);
+  });
+  usedDesc.forEach(label=>{const desc=FIX_DESC[label];if(desc){L.push(p(label,{bold:true,sb:60,sa:30}));L.push(p(`(${desc})`,{it:true,fs:18,cf:4,sb:0,sa:80}));}});
+  L.push(`{\\pard\\sb60\\sa0\\par}`);
+  const c1=Math.round(CW*.40),c2=Math.round(CW*.19),c3=Math.round(CW*.19),c4=CW-c1-c2*2;
+  L.push(row([{t:'Description',w:c1,bold:true,cf:1,bg:2},{t:'Price (excl. GST)',w:c2,bold:true,cf:1,bg:2,r:true},{t:'GST (15%)',w:c3,bold:true,cf:1,bg:2,r:true},{t:'Total (incl. GST)',w:c4,bold:true,cf:1,bg:2,r:true}]));
+  rooms.forEach((r,i)=>L.push(row([{t:r.name,w:c1,bg:i%2?5:0},{t:'$'+r.price.toFixed(2),w:c2,bg:i%2?5:0,r:true},{t:'$'+(r.price*.15).toFixed(2),w:c3,bg:i%2?5:0,r:true},{t:'$'+(r.price*1.15).toFixed(2),w:c4,bg:i%2?5:0,r:true}])));
+  L.push(row([{t:'TOTAL',w:c1,bold:true,bg:3},{t:'$'+sub.toFixed(2),w:c2,bold:true,bg:3,r:true},{t:'$'+gst.toFixed(2),w:c3,bold:true,bg:3,r:true},{t:'$'+tot.toFixed(2),w:c4,bold:true,bg:3,r:true}]));
+  L.push(`{\\pard\\sb160\\sa0\\par}`);
+  L.push(banner('| GENERAL INCLUSIONS'));L.push(`{\\pard\\sb80\\sa0\\par}`);
+  ['Cold/hot water supply pipes and fittings setup and preline.','uPVC waste pipes and fittings preline.','Sanitary fixture installation and connection.','Flanges, plastic traps, traps with AAV.'].forEach(t=>L.push(bul(t)));
+  L.push(`{\\pard\\sb80\\sa0\\par}`);
+  L.push(banner('| GENERAL EXCLUSIONS'));L.push(`{\\pard\\sb80\\sa0\\par}`);
+  ['Any ground work including digging/filling or providing GAP7 or scoria.','Supply of all sanitary fixtures and accessories.','Any Structural nogging - shall be done by builder.','Core drilling, concrete or steel beam cutting or drilling (charged separately).','Any joist or stud stiffeners for pipe penetration.'].forEach(t=>L.push(bul(t)));
+  L.push(`{\\pard\\sb80\\sa0\\par}`);
+  L.push(banner('| VARIATION WORK (IF ANY) | GST NOT INCLUDED'));L.push(`{\\pard\\sb60\\sa0\\par}`);
+  L.push(p('The items listed below are additional or situational works that may or may not apply to your project. Some variations may only become necessary if certain conditions are present onsite.',{sb:40,sa:100}));
+  const v1=Math.round(CW*.65),v2=CW-v1;
+  L.push(row([{t:'Variation Item',w:v1,bold:true,cf:1,bg:2},{t:'Rate',w:v2,bold:true,cf:1,bg:2}]));
+  [['Limiting valve install/replace','$350 - $550 per no'],['Vent installation or alteration','Will be spoken upon'],['Concrete cutting setup','$300.00'],['Concrete cutting (additional)','$100.00 per meter'],['Core drilling up to 120mm dia','$100.00 per no.'],['Single joist bracket (supply & install)','$90.00 per item'],['Double joist bracket (supply & install)','$120.00 per item'],['Stud stiffener (supply & install)','$45.00 per item']].forEach(([a,b],i)=>L.push(row([{t:a,w:v1,bg:i%2?5:0},{t:b,w:v2,bg:i%2?5:0}])));
+  L.push(`{\\pard\\sb120\\sa0\\par}`);
+  L.push(banner('| NOTES AND EXCLUSIONS'));L.push(`{\\pard\\sb80\\sa0\\par}`);
+  L.push(p('Variations apply only if they occur during our visit. An additional visit will incur a charge of $150 + GST.',{sb:40,sa:60}));
+  L.push(p('We do not supply sanitary fixtures or accessories unless specified. If supplied, additional charges will apply.',{sb:40,sa:60}));
+  L.push(p("Thank you for choosing our services. Our workmanship is covered by a 1-year labour warranty. Any appliances or products supplied are covered under the manufacturer's warranty.",{sb:40,sa:60}));
+  L.push('}');
+  const blob=new Blob([L.join('\n')],{type:'application/rtf'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='Quote_'+addr.replace(/[^a-zA-Z0-9]/g,'_').replace(/_+/g,'_')+'.rtf';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  showStatus('Downloaded! Open with Microsoft Word or Google Docs.','success');
+}
+
+/* ── PDF PREVIEW ── */
+function previewPDF(){
+  const addr=document.getElementById('addr').value.trim();
+  if(!addr){showStatus('Please enter a project address.','error');return;}
+  const rooms=getRooms();
+  if(!rooms.length){showStatus('Please add at least one room.','error');return;}
+  const usedDesc=new Set();
+  rooms.forEach(r=>r.fixtures.forEach(f=>{
+    const k=f.label==='Double Shower'?'Shower':f.label==='Double Vanity'?'Vanity':f.label;
+    usedDesc.add(k);
+  }));
+  const sub=rooms.reduce((s,r)=>s+r.price,0);
+  const gst=sub*.15, tot=sub+gst;
+  const NAVY='#1F4E79',LB='#D6E4F0',WHITE='#ffffff',GRAY='#555555',ALT='#f5f8fc';
+  const tblHdr=cols=>`<tr>${cols.map(c=>`<th style="background:${NAVY};color:#fff;padding:7px 10px;font-size:11px;font-weight:700;text-align:${c.r?'right':'left'};border:1px solid #bbb">${c.t}</th>`).join('')}</tr>`;
+  const tblRow=(cols,bg)=>`<tr>${cols.map(c=>`<td style="background:${bg||WHITE};padding:6px 10px;font-size:11px;text-align:${c.r?'right':'left'};border:1px solid #ddd;${c.bold?'font-weight:700':''}">${c.t}</td>`).join('')}</tr>`;
+  const banner=t=>`<div style="background:${NAVY};color:#fff;font-weight:700;font-size:12px;padding:8px 12px;margin:16px 0 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact">${t}</div>`;
+  const bul=t=>`<div style="font-size:11px;padding:3px 0 3px 16px">&#x2022; ${t}</div>`;
+  let roomsHTML='';
+  rooms.forEach(r=>{
+    const h=r.layout?`${r.name} - ${r.layout}`:r.name;
+    roomsHTML+=`<p style="font-weight:700;font-size:12px;margin:12px 0 4px">${h}</p>`;
+    r.fixtures.forEach(f=>{roomsHTML+=`<div style="font-size:11px;padding:2px 0 2px 16px">${f.qty} x ${f.label}</div>`;});
+  });
+  let descHTML='';
+  usedDesc.forEach(label=>{const d=FIX_DESC[label];if(d){descHTML+=`<p style="font-weight:700;font-size:11px;margin:10px 0 2px">${label}</p><p style="font-size:10px;color:${GRAY};font-style:italic;margin:0 0 6px">(${d})</p>`;}});
+  const varRows=[['Limiting valve install/replace','$350 - $550 per no'],['Vent installation or alteration','Will be spoken upon'],['Concrete cutting setup','$300.00'],['Concrete cutting (additional)','$100.00 per meter'],['Core drilling up to 120mm dia','$100.00 per no.'],['Single joist bracket (supply & install)','$90.00 per item'],['Double joist bracket (supply & install)','$120.00 per item'],['Stud stiffener (supply & install)','$45.00 per item']];
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Quote - ${addr}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{font-family:Arial,sans-serif;font-size:11px;color:#1a2535;padding:28px 32px;max-width:800px;margin:0 auto}
+  table{width:100%;border-collapse:collapse;margin-bottom:8px}
+  @media print{body{padding:0}.no-print{display:none}@page{margin:18mm}}
+</style></head><body>
+<div class="no-print" style="background:#1F4E79;color:#fff;padding:12px 16px;margin-bottom:20px;border-radius:8px;display:flex;align-items:center;justify-content:space-between">
+  <span style="font-weight:700">Ready to save as PDF</span>
+  <button onclick="window.print()" style="background:#00c4a0;color:#fff;border:none;padding:8px 20px;border-radius:6px;font-weight:700;cursor:pointer;font-size:13px">Print / Save as PDF</button>
+</div>
+<div style="text-align:center;margin-bottom:16px">
+  <div style="font-size:22px;font-weight:700;color:${NAVY}">Job Description</div>
+  <div style="font-size:13px;color:#444;margin-top:2px">Bathroom Renovation | Plumbing Work</div>
+</div>
+<table style="margin-bottom:16px"><tr>
+  <td style="background:${LB};font-weight:700;padding:7px 10px;font-size:11px;width:28%;border:1px solid #bbb">Project Address</td>
+  <td style="padding:7px 10px;font-size:11px;border:1px solid #ddd">${addr}</td>
+</tr></table>
+<p style="font-size:11px;margin-bottom:14px;line-height:1.5">Thank you for your recent inquiry, and we appreciate the opportunity for Nexus Plumbing to provide you with a quote for your project. Please note that this quote supersedes and revokes all previous offers and quotes.</p>
+${banner('| PLUMBING WORK |')}${roomsHTML}${descHTML}
+<div style="margin-top:14px"></div>
+<table>${tblHdr([{t:'Description'},{t:'Price (excl. GST)',r:true},{t:'GST (15%)',r:true},{t:'Total (incl. GST)',r:true}])}
+${rooms.map((r,i)=>tblRow([{t:r.name},{t:'$'+r.price.toFixed(2),r:true},{t:'$'+(r.price*.15).toFixed(2),r:true},{t:'$'+(r.price*1.15).toFixed(2),r:true}],i%2?ALT:WHITE)).join('')}
+${tblRow([{t:'TOTAL',bold:true},{t:'$'+sub.toFixed(2),r:true,bold:true},{t:'$'+gst.toFixed(2),r:true,bold:true},{t:'$'+tot.toFixed(2),r:true,bold:true}],LB)}</table>
+${banner('| GENERAL INCLUSIONS')}${ ['Cold/hot water supply pipes and fittings setup and preline.','uPVC waste pipes and fittings preline.','Sanitary fixture installation and connection.','Flanges, plastic traps, traps with AAV.'].map(bul).join('')}
+${banner('| GENERAL EXCLUSIONS')}${ ['Any ground work including digging/filling or providing GAP7 or scoria.','Supply of all sanitary fixtures and accessories.','Any Structural nogging - shall be done by builder.','Core drilling, concrete or steel beam cutting or drilling (charged separately).','Any joist or stud stiffeners for pipe penetration.'].map(bul).join('')}
+${banner('| VARIATION WORK (IF ANY) | GST NOT INCLUDED')}
+<p style="font-size:11px;margin:6px 0 8px;line-height:1.5">The items listed below are additional or situational works that may or may not apply to your project.</p>
+<table>${tblHdr([{t:'Variation Item'},{t:'Rate'}])}${varRows.map(([a,b],i)=>tblRow([{t:a},{t:b}],i%2?ALT:WHITE)).join('')}</table>
+${banner('| NOTES AND EXCLUSIONS')}
+<p style="font-size:11px;margin:6px 0 4px;line-height:1.5">Variations apply only if they occur during our visit. An additional visit will incur a charge of $150 + GST.</p>
+<p style="font-size:11px;margin:4px 0;line-height:1.5">We do not supply sanitary fixtures or accessories unless specified. If supplied, additional charges will apply.</p>
+<p style="font-size:11px;margin:4px 0;line-height:1.5">Thank you for choosing our services. Our workmanship is covered by a 1-year labour warranty. Any appliances or products supplied are covered under the manufacturer's warranty.</p>
+</body></html>`;
+  const w=window.open('','_blank');
+  w.document.write(html);w.document.close();
+}
+
+function showStatus(msg,type){
+  const el=document.getElementById('status');
+  el.textContent=msg; el.className='status '+type;
+  setTimeout(()=>el.className='status',6000);
+}
+
+addRoom();
+
+
+
+</script>
+</body>
+</html>
